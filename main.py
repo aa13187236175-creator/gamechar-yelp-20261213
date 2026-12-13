@@ -1,24 +1,38 @@
 #!/usr/bin/env python3
-"""Entry: a game character's Yelp review of the player controlling them."""
+"""Respawn, review, repeat.
 
-import os
+The character's grievances, in order of betrayal:
+  1. my death cutscene, skipped;
+  2. my corpse, looted for a hat;
+  3. the lava, where I was left AFK while shouting advice.
+One star. Would not be controlled again.
+"""
 
-LINE = (
+from pathlib import Path
+
+VERDICT = (
     "One star: he skipped my death cutscene, looted my corpse for a hat, "
     "then went AFK in lava while I screamed respawn tips at nobody."
 )
 
 
-def main() -> None:
+def save_entry(text: str) -> None:
+    out_dir = Path("/output")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    entry_file = out_dir / "entry.txt"
+    entry_file.write_text(text + "\n", encoding="utf-8")
+    entry_file.chmod(0o644)
+
+
+def run() -> None:
+    # The gate: a single line of at most 199 characters.
+    assert 1 <= len(VERDICT) <= 199, "gate allows at most 199 characters"
     try:
-        os.makedirs("/output", exist_ok=True)
-        with open("/output/entry.txt", "w", encoding="utf-8") as fh:
-            fh.write(LINE + "\n")
-        os.chmod("/output/entry.txt", 0o644)
+        save_entry(VERDICT)
     except OSError:
         pass
-    print(LINE)
+    print(VERDICT)
 
 
 if __name__ == "__main__":
-    main()
+    run()
